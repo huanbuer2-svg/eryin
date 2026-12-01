@@ -39,6 +39,8 @@ final class BeansLogger: ObservableObject {
 
     @Published private(set) var entries: [BeansLogEntry] = []
 
+    private static let writeQueue = DispatchQueue(label: "Beans.Logger.persist", qos: .utility)
+    private var publishScheduled = false
     private let maxEntries = 5000
     private let maxLogFileBytes = 10 * 1024 * 1024
     private let lock = NSLock()
@@ -76,11 +78,33 @@ final class BeansLogger: ObservableObject {
             recentEntries.removeFirst(recentEntries.count - maxEntries)
         }
         let snapshot = recentEntries
+        let needsPublish = !publishScheduled
+        if needsPublish { publishScheduled = true }
         lock.unlock()
-        DispatchQueue.main.async { [weak self] in
-            self?.entries = snapshot
+
+        // 合并 UI 刷新：滚动时一帧可能产生几十条日志，逐条推送会持续触发视图重建
+        if needsPublish {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                guard let self else { return }
+                self.lock.lock()
+                let latest = self.recentEntries
+                self.publishScheduled = false
+                self.lock.unlock()
+                self.entries = latest
+            }
         }
-        write(entry.line)
+        _ = snapshot
+
+        // 写盘放到串行后台队列，避免主线程/滚动中做文件 IO；Release 不落 debug
+        #if DEBUG
+        let shouldPersist = true
+        #else
+        let shouldPersist = level != .debug
+        #endif
+        if shouldPersist {
+            let line = entry.line
+            Self.writeQueue.async { [weak self] in self?.write(line) }
+        }
     }
 
     /// 全部日志文本（按时间正序）

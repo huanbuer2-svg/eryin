@@ -119,7 +119,7 @@ final class BeansDiagnostics: ObservableObject {
 
     private func startPerformanceSampler() {
         let timer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "Beans.Diagnostics.Performance"))
-        timer.schedule(deadline: .now() + 5, repeating: 10)
+        timer.schedule(deadline: .now() + 20, repeating: 60)
         timer.setEventHandler { [weak self] in
             guard let self, self.enabled else { return }
             DispatchQueue.main.async { [weak self] in self?.mainBeat = Date() }
