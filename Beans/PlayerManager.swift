@@ -1717,6 +1717,8 @@ final class PlayerManager: NSObject, ObservableObject {
         reason: String,
         message: String? = nil
     ) {
+        // ❄️ 无论当前是否在播放器页，失败都要有可见反馈，避免"点播放没反应"
+        ToastCenter.shared.show(message ?? "无法播放：音源解析失败")
         guard let failedSong = song,
               currentSong?.identityKey == failedSong.identityKey,
               finalizedFailureSongKey != failedSong.identityKey else {
