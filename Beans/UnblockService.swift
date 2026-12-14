@@ -66,7 +66,8 @@ enum UnblockService {
     }()
     private static let resolutionCacheLock = NSLock()
     private static var resolutionCache: [String: ResolutionCacheEntry] = [:]
-    private static let resolutionCacheTTL: TimeInterval = 35
+    /// 解析成功的直链通常 20 分钟内有效；缓存 10 分钟，避免每次播放都重新请求
+    private static let resolutionCacheTTL: TimeInterval = 600
     private static let persistentResolutionCacheKey = "beans.thirdPartyPlaybackURLCache.v1"
     private static let persistentResolutionCacheTTL: TimeInterval = 30 * 60
     private static let persistentResolutionCacheLimit = 200

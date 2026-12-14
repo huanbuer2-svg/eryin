@@ -2470,7 +2470,8 @@ struct SettingsView: View {
             GlassBackdrop(
                 customColor: theme.customBackground,
                 homeMode: true,
-                includeDynamicWallpaper: true
+                // ❄️ 动态壁纸（视频/水波）会让设置页持续重绘，iOS 15 上明显掉帧，这里只用静态壁纸
+                includeDynamicWallpaper: false
             )
             SettingsCompactGlassSurface()
             if settingsContentReady {
@@ -2619,12 +2620,12 @@ struct SettingsView: View {
 
     private var settingsScrollContent: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                AnyView(settingsSearchField)
-                AnyView(coreSettingsGroup)
-                AnyView(dynamicWallpaperSettingsGroup)
-                AnyView(playbackSettingsGroup)
-                AnyView(utilitySettingsGroup)
+            LazyVStack(alignment: .leading, spacing: 20) {
+                settingsSearchField
+                coreSettingsGroup
+                dynamicWallpaperSettingsGroup
+                playbackSettingsGroup
+                utilitySettingsGroup
                 if !hasSettingsSearchResults {
                     Text("没有找到相关设置")
                         .font(BeansFont.appFont(14))

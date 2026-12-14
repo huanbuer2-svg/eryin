@@ -955,6 +955,20 @@ final class LXScriptSourceRunner {
         )
     }
 
+    /// 启动后预热：提前建好启用的脚本运行时（JSC 上下文 + 脚本求值约 0.2~1s），
+    /// 首次点播放就不用再等这一步。
+    func prewarm() {
+        runtimeQueue.async { [weak self] in
+            guard let self else { return }
+            for source in UnblockSourceStore.shared.sources where source.enabled {
+                guard let script = source.script?.trimmingCharacters(in: .whitespacesAndNewlines),
+                      !script.isEmpty else { continue }
+                _ = self.runtime(for: source, script: script)
+            }
+            BeansLogger.shared.log("第三方脚本预热完成 count=\(UnblockSourceStore.shared.sources.filter(\.enabled).count)", level: .debug)
+        }
+    }
+
     private func runtime(for source: ThirdPartySource, script: String) -> BeansLXScriptRuntime? {
         let key = "\(source.id)|\(script.hashValue)"
         if let cached = cache[key] { return cached }
