@@ -23,6 +23,16 @@ struct GlowMetalLyricsView: View {
     var body: some View {
         MetalLyricStageView(controller: controller)
             .onAppear {
+                controller.onReady = {
+                    // 渲染器首次就绪后再装载一次，避免首帧前 setLines 丢失
+                    loadedKey = ""
+                    loadIfNeeded()
+                    syncClock()
+                }
+                controller.onError = { code in
+                    BeansLogger.shared.log("Metal 歌词渲染错误：\(code)", level: .warn)
+                }
+                controller.applyRenderProfile(.balanced)
                 controller.updateOptions(
                     showTranslation: true,
                     lyricOffsetSec: 0,
