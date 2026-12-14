@@ -86,3 +86,59 @@ struct MetalLyricPreviewSheet: View {
         return parsed.isEmpty ? nil : parsed
     }
 }
+
+/// 我的页上的实验入口（设置页不放，避免设置页新增内容引发崩溃）
+struct MetalLyricExperimentCard: View {
+    @EnvironmentObject private var theme: ThemeStore
+    @EnvironmentObject private var player: PlayerManager
+    @AppStorage("beans.lyrics.metalEngine") private var enabled = false
+    @State private var showPreview = false
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Toggle(isOn: $enabled) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Metal 歌词引擎（实验）")
+                        .font(BeansFont.appFont(14, .medium))
+                        .foregroundStyle(Color.beansLabel)
+                    Text("120Hz 逐字渲染，移植自 GlowMusic；先播放一首歌再预览")
+                        .font(BeansFont.appFont(11))
+                        .foregroundStyle(Color.beansComment)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(Color.beansAmber)
+
+            Button {
+                BeansHaptics.tap()
+                showPreview = true
+            } label: {
+                HStack {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 13, weight: .semibold))
+                    Text("打开 Metal 歌词预览")
+                        .font(BeansFont.appFont(14, .medium))
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Color.beansComment.opacity(0.6))
+                }
+                .foregroundStyle(Color.beansLabel)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 11)
+                .background { BeansSurface(shape: Capsule()) }
+            }
+            .buttonStyle(GlassPressButtonStyle(scale: 0.98))
+        }
+        .padding(14)
+        .background {
+            BeansGlass(shape: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .sheet(isPresented: $showPreview) {
+            MetalLyricPreviewSheet()
+                .environmentObject(player)
+                .environmentObject(theme)
+        }
+    }
+}
