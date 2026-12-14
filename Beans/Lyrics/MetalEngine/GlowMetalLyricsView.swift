@@ -1,6 +1,11 @@
 import SwiftUI
 import UIKit
 
+/// 控制器持有者（MetalLyricStageController 不是 ObservableObject）
+final class GlowStageHolder: ObservableObject {
+    let controller = MetalLyricStageController()
+}
+
 /// 阶段 2：GlowMusic Metal 歌词舞台的 SwiftUI 容器（实验性，默认关闭）
 struct GlowMetalLyricsView: View {
     let lines: [LyricLine]
@@ -9,8 +14,10 @@ struct GlowMetalLyricsView: View {
     let isPlaying: Bool
     let songKey: String
 
-    @State private var controller = MetalLyricStageController()
+    @StateObject private var holder = GlowStageHolder()
     @State private var loadedKey: String = ""
+
+    private var controller: MetalLyricStageController { holder.controller }
 
     var body: some View {
         MetalLyricStageView(controller: controller)

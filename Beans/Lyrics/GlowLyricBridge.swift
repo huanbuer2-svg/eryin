@@ -1,13 +1,5 @@
 import Foundation
 
-/// 歌词文本格式（阶段 1：数据层）
-enum LyricFormat {
-    case lrc
-    case yrc
-    case ttml
-    case auto
-}
-
 /// GlowMusic 歌词引擎的数据层适配：
 /// - 输入平台原始歌词（LRC / 增强 LRC / YRC / TTML）与翻译歌词
 /// - 输出逐字时间轴 `MetalLyricLine`，再转成 贰音 现有的 `[LyricLine]`
