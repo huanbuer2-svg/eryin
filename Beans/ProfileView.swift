@@ -2563,7 +2563,7 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showMetalLyricPreview) {
             MetalLyricPreviewSheet()
-                .environmentObject(PlayerManager.shared)
+                .environmentObject(player)
                 .environmentObject(theme)
         }
         .sheet(isPresented: $showAccountHub) {
