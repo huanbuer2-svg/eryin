@@ -24,6 +24,7 @@ enum GlowLyricBridge {
             lines = MetalLyricParser.attachTranslationLrc(lines, translationLrc: translationRaw)
         }
 
+        let offset = declaredOffsetSeconds(in: raw)
         let converted: [LyricLine] = lines.compactMap { line in
             let text = line.syllables.map(\.text).joined()
                 .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -35,13 +36,13 @@ enum GlowLyricBridge {
                 words.append(
                     LyricWord(
                         text: piece,
-                        start: syllable.startTime,
+                        start: max(syllable.startTime + offset, 0),
                         duration: max(syllable.endTime - syllable.startTime, 0.001)
                     )
                 )
             }
             return LyricLine(
-                time: line.startTime,
+                time: max(line.startTime + offset, 0),
                 text: text,
                 translation: line.translation?.trimmingCharacters(in: .whitespacesAndNewlines),
                 words: words.isEmpty ? nil : words
@@ -53,6 +54,16 @@ enum GlowLyricBridge {
             level: .debug
         )
         return converted
+    }
+
+    /// `[offset:-500]` 表示歌词整体提前 0.5s，单位毫秒
+    private static func declaredOffsetSeconds(in raw: String) -> Double {
+        guard let regex = try? NSRegularExpression(pattern: "\\[offset:////s*([+-]?////d+)////]", options: [.caseInsensitive]) else { return 0 }
+        let ns = raw as NSString
+        guard let match = regex.firstMatch(in: raw, range: NSRange(location: 0, length: ns.length)),
+              let range = Range(match.range(at: 1), in: raw),
+              let milliseconds = Double(raw[range]) else { return 0 }
+        return milliseconds / 1000.0
     }
 
     private static func detectFormat(_ text: String) -> GlowLyricFormat {
