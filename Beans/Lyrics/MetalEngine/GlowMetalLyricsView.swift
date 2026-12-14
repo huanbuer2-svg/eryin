@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 
 /// 控制器持有者（MetalLyricStageController 不是 ObservableObject）
+@MainActor
 final class GlowStageHolder: ObservableObject {
     let controller = MetalLyricStageController()
 }
