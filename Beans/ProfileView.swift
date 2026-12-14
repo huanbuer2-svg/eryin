@@ -2144,6 +2144,8 @@ struct SettingsView: View {
     @State private var pendingRestore: [String: Any]?
     @State private var showRestoreConfirm = false
     @State private var showSourceManager = false
+    @State private var showMetalLyricPreview = false
+    @AppStorage("beans.lyrics.metalEngine") private var metalLyricsEnabled = false
     @State private var showEqualizer = false
     @State private var backupExpanded = false
     @State private var backupIncludeAccounts = false
@@ -2559,6 +2561,11 @@ struct SettingsView: View {
             ThirdPartySourceManagerSheet()
                 .environmentObject(theme)
         }
+        .sheet(isPresented: $showMetalLyricPreview) {
+            MetalLyricPreviewSheet()
+                .environmentObject(PlayerManager.shared)
+                .environmentObject(theme)
+        }
         .sheet(isPresented: $showAccountHub) {
             AccountHubSheet()
                 .environmentObject(auth)
@@ -2618,6 +2625,55 @@ struct SettingsView: View {
         }
     }
 
+    /// 实验性：Metal 歌词引擎（阶段 2）
+    private var metalLyricsCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("实验性功能")
+                .font(BeansFont.appFont(13, .semibold))
+                .foregroundStyle(Color.beansComment)
+                .padding(.horizontal, 4)
+            VStack(spacing: 12) {
+                Toggle(isOn: $metalLyricsEnabled) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Metal 歌词引擎")
+                            .font(BeansFont.appFont(15, .medium))
+                            .foregroundStyle(Color.beansLabel)
+                        Text("120Hz 逐字渲染（移植自 GlowMusic），仅在预览页启用")
+                            .font(BeansFont.appFont(11))
+                            .foregroundStyle(Color.beansComment)
+                    }
+                }
+                .tint(Color.beansAmber)
+
+                Button {
+                    BeansHaptics.tap()
+                    showMetalLyricPreview = true
+                } label: {
+                    HStack {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 14, weight: .semibold))
+                        Text("打开预览")
+                            .font(BeansFont.appFont(14, .medium))
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Color.beansComment.opacity(0.6))
+                    }
+                    .foregroundStyle(Color.beansLabel)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 11)
+                    .background { BeansSurface(shape: Capsule()) }
+                }
+                .buttonStyle(GlassPressButtonStyle(scale: 0.98))
+            }
+            .padding(14)
+            .background {
+                BeansGlass(shape: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+    }
+
     private var settingsScrollContent: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 20) {
@@ -2626,6 +2682,7 @@ struct SettingsView: View {
                 dynamicWallpaperSettingsGroup
                 playbackSettingsGroup
                 utilitySettingsGroup
+                metalLyricsCard
                 if !hasSettingsSearchResults {
                     Text("没有找到相关设置")
                         .font(BeansFont.appFont(14))
