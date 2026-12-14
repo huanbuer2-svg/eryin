@@ -1,34 +1,5 @@
 import Foundation
 
-
-/// 音源熔断：连续失败的源短期不再参与解析，避免每次播放都白等十几秒。
-enum UnblockSourceHealth {
-    private struct Record { var failures: Int; var lastFailure: Date }
-    private static var records: [String: Record] = [:]
-    private static let lock = NSLock()
-    private static let cooldown: TimeInterval = 600
-    private static let threshold = 2
-
-    static func isCoolingDown(_ id: String) -> Bool {
-        lock.lock(); defer { lock.unlock() }
-        guard let record = records[id], record.failures >= threshold else { return false }
-        return Date().timeIntervalSince(record.lastFailure) < cooldown
-    }
-
-    static func markFailure(_ id: String) {
-        lock.lock(); defer { lock.unlock() }
-        var record = records[id] ?? Record(failures: 0, lastFailure: .distantPast)
-        record.failures += 1
-        record.lastFailure = Date()
-        records[id] = record
-    }
-
-    static func markSuccess(_ id: String) {
-        lock.lock(); defer { lock.unlock() }
-        records.removeValue(forKey: id)
-    }
-}
-
 enum UnblockService {
     struct Resolved {
         let url: URL
@@ -66,8 +37,7 @@ enum UnblockService {
     }()
     private static let resolutionCacheLock = NSLock()
     private static var resolutionCache: [String: ResolutionCacheEntry] = [:]
-    /// 解析成功的直链通常 20 分钟内有效；缓存 10 分钟，避免每次播放都重新请求
-    private static let resolutionCacheTTL: TimeInterval = 600
+    private static let resolutionCacheTTL: TimeInterval = 35
     private static let persistentResolutionCacheKey = "beans.thirdPartyPlaybackURLCache.v1"
     private static let persistentResolutionCacheTTL: TimeInterval = 30 * 60
     private static let persistentResolutionCacheLimit = 200
@@ -99,7 +69,7 @@ enum UnblockService {
         for candidate in candidatePlatforms {
             let sources = UnblockSourceStore.shared.sources
                 .filter { source in
-                    guard source.enabled, !UnblockSourceHealth.isCoolingDown(source.id) else { return false }
+                    guard source.enabled else { return false }
                     // Preset sources generally require a provider-specific id, so only
                     // user scripts participate when this is a name-based fallback.
                     if candidate != songSource { return isScriptSource(source) }
@@ -495,12 +465,10 @@ enum UnblockService {
                     quality: quality,
                     excludedHosts: excludedHosts
                 ) {
-                    UnblockSourceHealth.markSuccess(source.id)
                     return resolved
                 }
             }
         }
-        UnblockSourceHealth.markFailure(source.id)
         return nil
     }
 

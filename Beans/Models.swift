@@ -746,8 +746,6 @@ struct LyricLine: Identifiable, Hashable {
 }
 
 enum LyricParser {
-    /// 是否使用 GlowMusic 解析器（阶段 1）
-    static let glowParserKey = "beans.lyrics.glowParser"
     /// 解析普通 LRC，并可合并平台提供的逐字歌词文本。
     static func parse(
         _ raw: String,
@@ -755,12 +753,6 @@ enum LyricParser {
         wordRaw: String? = nil,
         wordFormat: LyricWordFormat? = nil
     ) -> [LyricLine] {
-        // ❄️ 阶段 1：优先用移植自 GlowMusic 的解析器（支持增强 LRC / YRC / TTML 逐字）
-        if UserDefaults.standard.object(forKey: Self.glowParserKey) as? Bool ?? true {
-            let preferredRaw = (wordRaw?.isEmpty == false) ? (wordRaw ?? raw) : raw
-            let glowLines = GlowLyricBridge.parseBeansLyrics(raw: preferredRaw, translationRaw: translationRaw)
-            if !glowLines.isEmpty { return glowLines }
-        }
         var lines = parseCore(raw, offset: declaredOffsetSeconds(in: raw))
         if let wordRaw, let wordFormat {
             let timed = parseWordLines(wordRaw, format: wordFormat)

@@ -439,7 +439,6 @@ struct ProfileView: View {
                     }
                     customAvatarCard
                     accountsSyncCard
-                    MetalLyricExperimentCard()
                     profileVersionFooter
                     if BeansDeveloperAccess.isAuthorized {
                         developerToolsCard
@@ -2486,16 +2485,12 @@ struct SettingsView: View {
         .preferredColorScheme(themeMode.colorScheme)
         .onAppear {
             wallpaperAppearanceTarget = colorScheme == .dark ? .dark : .light
-            if defersSettingsContentForCompatibility {
-                DispatchQueue.main.async {
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) {
-                        settingsContentReady = true
-                    }
+            if !settingsContentReady {
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    settingsContentReady = true
                 }
-            } else {
-                settingsContentReady = true
             }
             if #unavailable(iOS 26) {
                 HighRefreshKeeper.shared.suspendTemporarily()
@@ -2621,11 +2616,11 @@ struct SettingsView: View {
     private var settingsScrollContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                settingsSearchField
-                coreSettingsGroup
-                dynamicWallpaperSettingsGroup
-                playbackSettingsGroup
-                utilitySettingsGroup
+                AnyView(settingsSearchField)
+                AnyView(coreSettingsGroup)
+                AnyView(dynamicWallpaperSettingsGroup)
+                AnyView(playbackSettingsGroup)
+                AnyView(utilitySettingsGroup)
                 if !hasSettingsSearchResults {
                     Text("没有找到相关设置")
                         .font(BeansFont.appFont(14))
@@ -2640,6 +2635,8 @@ struct SettingsView: View {
             .beansAdaptiveContentWidth()
         }
         .beansScrollIndicatorsHidden()
+        // ❄️ 设置页滚动时不再跑隐式动画，减少掉帧（不改任何布局与控件）
+        .transaction { $0.animation = nil }
     }
 
     private func closeSettings() {

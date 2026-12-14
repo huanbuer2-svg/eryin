@@ -30,10 +30,6 @@ struct BeansApp: App {
         UserDefaults.standard.set(false, forKey: "beans.pauseHomeRendering")
         // 应用始终按设备能力请求最高刷新率，不再读取可导致重入的旧开关。
         HighRefreshKeeper.shared.startIfNeeded()
-        // ❄️ 预热音源脚本，缩短首次播放等待
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 1.5) {
-            LXScriptSourceRunner.shared.prewarm()
-        }
         UserDefaults.standard.register(defaults: [
             "beans.uiStyle": BeansUIStyle.nativeClean.rawValue,
             "beans.coverPlayerStyle": BeansCoverPlayerStyle.appleMusic.rawValue,
