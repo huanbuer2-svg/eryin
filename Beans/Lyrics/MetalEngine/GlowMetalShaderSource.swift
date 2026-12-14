@@ -11,7 +11,11 @@ enum MetalLyricShaderLibrary {
             return defaultLib
         }
         let options = MTLCompileOptions()
-        options.mathMode = .fast
+        if #available(iOS 18.0, *) {
+            options.mathMode = .fast
+        } else {
+            options.fastMathEnabled = true
+        }
         return try device.makeLibrary(source: mslSource, options: options)
     }
 

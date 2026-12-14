@@ -562,7 +562,7 @@ enum MetalLyricParser {
         return lines
     }
 
-    static func parseAuto(content: String, format: GlowLyricFormat) -> [MetalLyricLine] {
+    static func parseAuto(content: String, format: LyricFormat) -> [MetalLyricLine] {
         let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return [] }
 

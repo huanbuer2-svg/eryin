@@ -4,12 +4,22 @@ import simd
 
 // MARK: - 阶段 2 支撑类型（GlowMusic 引擎需要、但原项目定义在别处的部分）
 
-/// 歌词文本格式
+/// 歌词文本格式（解析器与宿主共用）
 enum LyricFormat {
     case lrc
     case yrc
     case ttml
     case auto
+}
+
+/// 渲染器配置别名（移植自 GlowMusic 的 EngineConfig）
+typealias EngineConfigModel = EngineConfig
+
+/// 渲染档位
+enum StageRenderProfile {
+    case balanced
+    case cool
+    case ultra
 }
 
 /// 繁体/简体转换模式（阶段 2 不启用转换，保留接口）

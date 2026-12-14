@@ -1,7 +1,7 @@
 import Foundation
 
 /// 歌词文本格式（阶段 1：数据层）
-enum GlowLyricFormat {
+enum LyricFormat {
     case lrc
     case yrc
     case ttml
@@ -66,7 +66,7 @@ enum GlowLyricBridge {
         return milliseconds / 1000.0
     }
 
-    private static func detectFormat(_ text: String) -> GlowLyricFormat {
+    private static func detectFormat(_ text: String) -> LyricFormat {
         if text.hasPrefix("<?xml") || text.contains("<tt ") { return .ttml }
         if let regex = try? NSRegularExpression(pattern: "^\\[\\d+,\\d+\\]\\(\\d+,\\d+,\\d+\\)", options: [.anchorsMatchLines]),
            regex.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) != nil {
