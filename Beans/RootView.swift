@@ -656,11 +656,19 @@ struct RootView: View {
             isPresented: $showPlayer,
             usesSystemInteractiveDismissal: usesSystemPlayerDismissal
         ) {
-            PlayerView(isPresented: $showPlayer)
-                .environmentObject(favorites)
-                .environmentObject(player)
-                .environmentObject(player.clock)
-                .environmentObject(auth)
+            if theme.uiStyle == .melodic {
+                MelodicPlayerView(isPresented: $showPlayer)
+                    .environmentObject(favorites)
+                    .environmentObject(player)
+                    .environmentObject(player.clock)
+                    .environmentObject(auth)
+            } else {
+                PlayerView(isPresented: $showPlayer)
+                    .environmentObject(favorites)
+                    .environmentObject(player)
+                    .environmentObject(player.clock)
+                    .environmentObject(auth)
+            }
         }
     }
 

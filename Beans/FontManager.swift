@@ -134,7 +134,24 @@ enum FontManager {
 
 /// 全局字体快捷入口：已上传字体时全局使用自定义字体，否则回退系统字体（支持 design 回退）
 enum BeansFont {
+    /// Melodic 主题使用 Geist（shadcn 默认字体）
+    static func geistName(for weight: Font.Weight) -> String {
+        switch weight {
+        case .bold, .heavy, .black: return "Geist-Bold"
+        case .semibold: return "Geist-SemiBold"
+        case .medium: return "Geist-Medium"
+        default: return "Geist-Regular"
+        }
+    }
+
+    static var usesMelodicFont: Bool {
+        UserDefaults.standard.string(forKey: "beans.uiStyle") == BeansUIStyle.melodic.rawValue
+    }
+
     static func appFont(_ size: CGFloat, _ weight: Font.Weight = .regular, _ design: Font.Design = .default) -> Font {
+        if usesMelodicFont {
+            return .custom(geistName(for: weight), size: size)
+        }
         if let name = FontManager.installedFontName {
             return .custom(name, size: size)
         }
@@ -150,6 +167,16 @@ enum BeansFont {
 
     /// UIKit 版字体（UITextField 等 SwiftUI 不覆盖的控件用）
     static func appUIFont(_ size: CGFloat, _ weight: UIFont.Weight = .regular) -> UIFont {
+        if usesMelodicFont {
+            let name: String
+            switch weight {
+            case .bold, .heavy, .black: name = "Geist-Bold"
+            case .semibold: name = "Geist-SemiBold"
+            case .medium: name = "Geist-Medium"
+            default: name = "Geist-Regular"
+            }
+            if let font = UIFont(name: name, size: size) { return font }
+        }
         if let name = FontManager.installedFontName {
             return UIFont(name: name, size: size) ?? .systemFont(ofSize: size, weight: weight)
         }
