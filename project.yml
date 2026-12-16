@@ -46,8 +46,8 @@ targets:
         STRIP_INSTALLED_PRODUCT: YES
         SWIFT_COMPILATION_MODE: wholemodule
         SWIFT_OPTIMIZATION_LEVEL: "-O"
-        MARKETING_VERSION: "2.6.7"
-        CURRENT_PROJECT_VERSION: "103"
+        MARKETING_VERSION: "2.6.8"
+        CURRENT_PROJECT_VERSION: "102"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_OBJC_BRIDGING_HEADER: Beans/Beans-Bridging-Header.h
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -64,11 +64,11 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UIBackgroundModes: [audio]
         UIAppFonts:
-          - Beans/Resources/Fonts/Geist-Regular.otf
-          - Beans/Resources/Fonts/Geist-Medium.otf
-          - Beans/Resources/Fonts/Geist-SemiBold.otf
-          - Beans/Resources/Fonts/Geist-Bold.otf
-          - Beans/Resources/Fonts/GeistMono-Regular.otf
+          - Geist-Regular.otf
+          - Geist-Medium.otf
+          - Geist-SemiBold.otf
+          - Geist-Bold.otf
+          - GeistMono-Regular.otf
         UILaunchScreen:
           UIImageName: LaunchBackground
           UIColorName: LaunchBackgroundColor
