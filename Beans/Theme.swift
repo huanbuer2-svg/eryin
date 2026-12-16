@@ -36,6 +36,13 @@ extension UIColor {
     )
     /// 全局着色（跟随配色主题：浅色用深色调保证对比度，深色用亮色调保证可读性）
     static var beansAmber: UIColor {
+        // ❄️ Melodic 主题：单色强调（浅色近黑 / 深色近白）
+        if ThemeStore.shared.uiStyle == .melodic {
+            return beansDynamic(
+                light: UIColor(red: 0.094, green: 0.094, blue: 0.106, alpha: 1),
+                dark: UIColor(red: 0.980, green: 0.980, blue: 0.980, alpha: 1)
+            )
+        }
         if let custom = ThemeStore.shared.customAccentHex, let c = UIColor(hex: custom) {
             return beansDynamic(light: c.shaded(0.25), dark: c)
         }
@@ -72,7 +79,10 @@ extension Color {
     static let beansGlassFill = Color(uiColor: .beansGlassFill)
     /// 当前配色主题的高亮色（播放器进度点 / 光斑 / 歌词高亮等）
     static var beansHighlight: Color {
-        ThemeStore.shared.customAccent ?? AccentTheme.current.highlight
+        if ThemeStore.shared.uiStyle == .melodic {
+            return Color(uiColor: .beansAmber)
+        }
+        return ThemeStore.shared.customAccent ?? AccentTheme.current.highlight
     }
 }
 
@@ -227,6 +237,8 @@ enum BeansUIStyle: String, CaseIterable {
     case clear = "clear"
     case compact = "compact"
     case nativeClean = "nativeClean"
+    /// ❄️ Melodic 主题：shadcn 中性色 + 磨砂玻璃悬浮栏（复刻 Melodic v1.2.3 视觉）
+    case melodic = "melodic"
 
     var title: String {
         switch self {
@@ -234,6 +246,7 @@ enum BeansUIStyle: String, CaseIterable {
         case .clear: return "磨砂玻璃"
         case .compact: return "紧凑淡雅"
         case .nativeClean: return "Apple 简洁"
+        case .melodic: return "Melodic"
         }
     }
 }

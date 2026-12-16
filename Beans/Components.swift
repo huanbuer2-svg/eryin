@@ -198,7 +198,8 @@ struct GlassBackdrop: View {
 
     /// ❄️ 冰川蓝紫：未自定义强调色、也没设壁纸/背景色时，用冷色渐变背景
     private var usesGlacierBackdrop: Bool {
-        theme.accent.isGlacier
+        uiStyle != .melodic
+            && theme.accent.isGlacier
             && theme.customAccentHex == nil
             && theme.customBackgroundImage(for: colorScheme) == nil
             && theme.customBackground(for: colorScheme) == nil
@@ -211,6 +212,12 @@ struct GlassBackdrop: View {
         ZStack {
             if isDynamicWallpaperActive {
                 dynamicWallpaperLayer
+            } else if uiStyle == .melodic, activeBackgroundImage == nil, activeBackgroundColor == nil {
+                // ❄️ Melodic：shadcn 中性底（#FAFAFA / #09090B）
+                Color(uiColor: UIColor.beansDynamic(
+                    light: UIColor(red: 0.980, green: 0.980, blue: 0.980, alpha: 1),
+                    dark: UIColor(red: 0.035, green: 0.035, blue: 0.043, alpha: 1)
+                ))
             } else if usesGlacierBackdrop {
                 // ❄️ 贰音：冰川蓝紫主题的冷色渐变背景（原生简洁风格下也生效）
                 GlacierBackdrop()
@@ -230,7 +237,7 @@ struct GlassBackdrop: View {
             } else {
                 LinearGradient.beansBackdrop
             }
-            if uiStyle != .nativeClean, !settingsPerformanceMode, !isDynamicWallpaperActive, !usesGlacierBackdrop {
+            if uiStyle != .nativeClean, uiStyle != .melodic, !settingsPerformanceMode, !isDynamicWallpaperActive, !usesGlacierBackdrop {
                 Circle()
                     .fill(Color.beansAmber.opacity(0.14))
                     .frame(width: 340, height: 340)

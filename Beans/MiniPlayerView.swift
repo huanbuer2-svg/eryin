@@ -14,6 +14,8 @@ struct MiniPlayerView: View {
 
     @EnvironmentObject private var player: PlayerManager
     @EnvironmentObject private var clock: PlaybackClock
+    @EnvironmentObject private var theme: ThemeStore
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Binding var showPlayer: Bool
     var presentation: Presentation = .dock
@@ -50,7 +52,9 @@ struct MiniPlayerView: View {
 
     @ViewBuilder
     private var playerBarSurface: some View {
-        if presentation.drawsBackground {
+        if theme.uiStyle == .melodic, presentation.drawsBackground {
+            melodicBar
+        } else if presentation.drawsBackground {
             content
                 .background {
                     if #available(iOS 26.0, *) {
@@ -67,6 +71,38 @@ struct MiniPlayerView: View {
         } else {
             content
         }
+    }
+
+    /// ❄️ Melodic 主题悬浮栏：超薄磨砂 + 高光描边 + 柔和投影
+    private var melodicBar: some View {
+        content
+            .background {
+                Capsule()
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [.white.opacity(0.32), .white.opacity(0.08), .white.opacity(0.0)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                    }
+            }
+            .overlay {
+                Capsule()
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [.white.opacity(0.75), .white.opacity(0.22)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.8
+                    )
+            }
+            .clipShape(Capsule())
+            .shadow(color: .black.opacity(colorScheme == .dark ? 0.45 : 0.14), radius: 16, y: 7)
     }
 
     /// 横屏 iPad 的悬浮播放器使用更薄的材质，让主页内容本身成为玻璃后的底图。
@@ -197,6 +233,7 @@ private struct MiniPlayerPlatformShadow: ViewModifier {
 }
 
 private struct PlayerTransportButton: View {
+    @EnvironmentObject private var theme: ThemeStore
     let icon: String
     let label: String
     var weight: Font.Weight = .semibold
@@ -210,7 +247,15 @@ private struct PlayerTransportButton: View {
             Image(systemName: icon)
                 .font(.system(size: 15, weight: weight))
                 .foregroundStyle(.primary)
-                .frame(width: 44, height: 44)
+                .frame(width: theme.uiStyle == .melodic ? 36 : 44, height: theme.uiStyle == .melodic ? 36 : 44)
+                .background {
+                    if theme.uiStyle == .melodic {
+                        Circle().fill(.ultraThinMaterial)
+                            .overlay {
+                                Circle().strokeBorder(.white.opacity(0.45), lineWidth: 0.6)
+                            }
+                    }
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(GlassPressButtonStyle())
