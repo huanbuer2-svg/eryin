@@ -456,7 +456,7 @@ struct BeansGlass<S: Shape>: View {
                 }
             } else {
                 switch uiStyle {
-                case .clear, .liquid:
+                case .clear, .liquid, .melodic:
                     shape
                         .fill(.ultraThinMaterial)
                 case .compact:
